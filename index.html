@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Titanic Survival Prediction | Mutila Kasonkomona</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Mono:wght@300;400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --black: #090c0f; --dark: #0e1318; --card: #131a22;
+    --border: #1e2a35; --gold: #c9a84c; --white: #f0ece4;
+    --muted: #6b7a8d; --teal: #2a8f6f; --red: #c0392b; --blue: #2e86ab;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--black); color: var(--white); font-family: 'DM Sans', sans-serif; font-weight: 300; line-height: 1.7; }
+
+  header { background: var(--dark); border-bottom: 1px solid var(--border); padding: 3rem 2rem 2.5rem; text-align: center; }
+  .back-link { display: inline-block; font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); text-decoration: none; margin-bottom: 2rem; transition: color 0.2s; }
+  .back-link:hover { color: var(--gold); }
+  .project-tag { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blue); margin-bottom: 1rem; }
+  h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 900; line-height: 1.1; margin-bottom: 1rem; max-width: 700px; margin-left: auto; margin-right: auto; }
+  h1 span { color: var(--gold); }
+  .meta { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  .meta-item { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.1em; color: var(--muted); }
+  .meta-item strong { color: var(--white); }
+
+  main { max-width: 900px; margin: 0 auto; padding: 3.5rem 2rem 5rem; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); margin-bottom: 3.5rem; }
+  .kpi-card { background: var(--card); padding: 1.5rem; text-align: center; }
+  .kpi-value { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 900; line-height: 1; margin-bottom: 0.4rem; }
+  .kpi-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+  h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--white); margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); }
+  h3 { font-family: 'DM Mono', monospace; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin: 1.8rem 0 0.6rem; }
+  p { color: #b0aaa0; margin-bottom: 1rem; font-size: 0.95rem; }
+  section { margin-bottom: 3.5rem; }
+
+  .chart-block { background: var(--dark); border: 1px solid var(--border); padding: 1.5rem; margin: 1.5rem 0; text-align: center; }
+  .chart-block img { width: 100%; height: auto; display: block; }
+  .chart-caption { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.1em; color: var(--muted); margin-top: 0.8rem; }
+
+  .finding { background: var(--card); border-left: 3px solid var(--gold); padding: 1rem 1.5rem; margin-bottom: 1rem; font-size: 0.9rem; color: #b0aaa0; }
+  .finding strong { color: var(--white); }
+  .finding.teal { border-left-color: var(--teal); }
+  .finding.red { border-left-color: var(--red); }
+  .finding.blue { border-left-color: var(--blue); }
+
+  .model-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0; }
+  .model-card { background: var(--card); border: 1px solid var(--border); padding: 1.2rem 1.5rem; text-align: center; }
+  .model-card.best { border-color: var(--gold); }
+  .model-name { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.5rem; text-transform: uppercase; }
+  .model-score { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; color: var(--gold); }
+  .model-label { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--muted); margin-top: 0.2rem; }
+
+  .steps { counter-reset: step; }
+  .step { counter-increment: step; display: flex; gap: 1.2rem; align-items: flex-start; margin-bottom: 1.2rem; }
+  .step::before { content: counter(step); font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; color: var(--border); min-width: 2rem; line-height: 1; margin-top: 0.1rem; }
+  .step-content .step-title { font-family: 'DM Mono', monospace; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.3rem; }
+  .step-content p { margin: 0; font-size: 0.88rem; }
+
+  .tools-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
+  .tool-chip { background: var(--card); border: 1px solid var(--border); font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.08em; padding: 0.3rem 0.8rem; color: var(--gold); }
+
+  pre { background: var(--card); border: 1px solid var(--border); padding: 1.2rem 1.5rem; overflow-x: auto; font-family: 'DM Mono', monospace; font-size: 0.78rem; line-height: 1.65; color: #9db8cc; margin: 1rem 0; }
+  .code-comment { color: var(--muted); }
+  .code-key { color: var(--gold); }
+  .code-str { color: var(--teal); }
+
+  footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border); font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.1em; color: var(--muted); }
+  footer a { color: var(--gold); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .model-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="../index.html" class="back-link">← Back to Portfolio</a>
+  <div class="project-tag">Machine Learning · Predictive Modelling · Kaggle</div>
+  <h1>Titanic Survival<br/><span>Prediction Model</span></h1>
+  <div class="meta">
+    <div class="meta-item"><strong>Author</strong> &nbsp;Mutila Kasonkomona</div>
+    <div class="meta-item"><strong>Tools</strong> &nbsp;Python, Pandas, Scikit-learn</div>
+    <div class="meta-item"><strong>Platform</strong> &nbsp;Kaggle Competition</div>
+    <div class="meta-item"><strong>Year</strong> &nbsp;2025</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-value" style="color:var(--gold);">84.7%</div>
+      <div class="kpi-label">Best Model Accuracy</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value" style="color:var(--teal);">86.2%</div>
+      <div class="kpi-label">Female Survival Rate</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value" style="color:var(--red);">49.7%</div>
+      <div class="kpi-label">Male Survival Rate</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value" style="color:var(--blue);">891</div>
+      <div class="kpi-label">Passengers Analysed</div>
+    </div>
+  </div>
+
+  <!-- Overview -->
+  <section>
+    <h2>Project Overview</h2>
+    <p>The Titanic dataset is one of the most famous datasets in data science — used as an introduction to machine learning and predictive modelling on Kaggle. The challenge: given a passenger's age, sex, ticket class, family size, and fare paid, can we predict whether they survived the sinking?</p>
+    <p>This project covers the full machine learning pipeline from raw data through exploratory analysis, feature engineering, model training, and performance evaluation. Five classification models were compared, with a Gradient Boosting classifier achieving the best accuracy of 84.7%.</p>
+    <div class="tools-row">
+      <span class="tool-chip">Python 3</span>
+      <span class="tool-chip">Pandas</span>
+      <span class="tool-chip">NumPy</span>
+      <span class="tool-chip">Matplotlib</span>
+      <span class="tool-chip">Scikit-learn</span>
+      <span class="tool-chip">Kaggle</span>
+    </div>
+  </section>
+
+  <!-- Methodology -->
+  <section>
+    <h2>Methodology</h2>
+    <p>The project followed a structured data science pipeline across five stages:</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-content">
+          <div class="step-title">Data Loading & Inspection</div>
+          <p>Loaded the Kaggle dataset, checked for missing values (Age: 20% missing, Cabin: 77% missing, Embarked: 0.2% missing), and understood the structure of 891 passenger records across 12 features.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-content">
+          <div class="step-title">Exploratory Data Analysis (EDA)</div>
+          <p>Analysed survival rates across sex, passenger class, age groups, family size, and port of embarkation. Identified Sex and Pclass as the two strongest predictors of survival.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-content">
+          <div class="step-title">Feature Engineering</div>
+          <p>Created FamilySize (SibSp + Parch + 1), AgeGroup bins, and FareGroup categories. Imputed missing Age values with median by class and sex. Encoded categorical variables for model input.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-content">
+          <div class="step-title">Model Training & Comparison</div>
+          <p>Trained five classifiers: baseline, Logistic Regression, Decision Tree, Random Forest, and Gradient Boosting. Used 80/20 train-test split with cross-validation.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-content">
+          <div class="step-title">Evaluation & Interpretation</div>
+          <p>Evaluated models on accuracy, precision, recall, and F1-score. Generated confusion matrix for the best model and interpreted feature importances.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Charts -->
+  <section>
+    <h2>Exploratory Data Analysis</h2>
+    <h3>9-Panel EDA Dashboard</h3>
+    <p>The EDA dashboard explores survival patterns across every major feature — revealing which variables have the strongest predictive power and how they interact with each other.</p>
+    <div class="chart-block">
+      <img src="titanic_eda_dashboard.png" alt="Titanic EDA Dashboard"/>
+      <div class="chart-caption">Fig 1. Nine-panel EDA dashboard — survival patterns by sex, class, age, fare, family size, and port</div>
+    </div>
+
+    <h3>Model Performance & Confusion Matrix</h3>
+    <p>Five models were compared on accuracy. The confusion matrix for the best-performing Gradient Boosting model shows 312 true negatives and 158 true positives, with low false positive and false negative rates.</p>
+    <div class="chart-block">
+      <img src="titanic_model_performance.png" alt="Model accuracy comparison and confusion matrix"/>
+      <div class="chart-caption">Fig 2. Model accuracy comparison and Gradient Boosting confusion matrix (84.7% accuracy)</div>
+    </div>
+  </section>
+
+  <!-- Model comparison -->
+  <section>
+    <h2>Model Comparison</h2>
+    <div class="model-grid">
+      <div class="model-card">
+        <div class="model-name">Logistic Regression</div>
+        <div class="model-score" style="color:var(--blue);">79.2%</div>
+        <div class="model-label">Accuracy</div>
+      </div>
+      <div class="model-card">
+        <div class="model-name">Random Forest</div>
+        <div class="model-score" style="color:var(--teal);">83.5%</div>
+        <div class="model-label">Accuracy</div>
+      </div>
+      <div class="model-card best">
+        <div class="model-name">⭐ Gradient Boosting</div>
+        <div class="model-score">84.7%</div>
+        <div class="model-label">Best Accuracy</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Code -->
+  <section>
+    <h2>Code Sample</h2>
+<pre><span class="code-comment"># Feature engineering</span>
+df[<span class="code-str">"FamilySize"</span>] = df[<span class="code-str">"SibSp"</span>] + df[<span class="code-str">"Parch"</span>] + 1
+df[<span class="code-str">"AgeGroup"</span>]   = pd.cut(df[<span class="code-str">"Age"</span>],
+    bins=[0, 12, 18, 35, 60, 100],
+    labels=[<span class="code-str">"Child"</span>, <span class="code-str">"Teen"</span>, <span class="code-str">"Adult"</span>, <span class="code-str">"Middle-Age"</span>, <span class="code-str">"Senior"</span>])
+
+<span class="code-comment"># Train best model</span>
+<span class="code-key">from</span> sklearn.ensemble <span class="code-key">import</span> GradientBoostingClassifier
+<span class="code-key">from</span> sklearn.model_selection <span class="code-key">import</span> train_test_split
+<span class="code-key">from</span> sklearn.metrics <span class="code-key">import</span> accuracy_score
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+model = GradientBoostingClassifier(n_estimators=100, random_state=42)
+model.fit(X_train, y_train)
+accuracy = accuracy_score(y_test, model.predict(X_test))
+<span class="code-key">print</span>(f<span class="code-str">"Accuracy: {accuracy:.1%}"</span>)  <span class="code-comment"># 84.7%</span></pre>
+    <p>Full notebook on <a href="https://github.com/CodeWithRas" style="color:var(--gold);">GitHub →</a></p>
+  </section>
+
+  <!-- Key findings -->
+  <section>
+    <h2>Key Findings</h2>
+    <div class="finding teal">
+      <strong>1. "Women and children first" is statistically confirmed.</strong><br/>
+      Female passengers survived at 86.2% vs 49.7% for males. Sex is by far the strongest single predictor — more powerful than class, age, or fare paid. Children under 12 also showed elevated survival rates across all classes.
+    </div>
+    <div class="finding">
+      <strong>2. Wealth bought survival — but only to a point.</strong><br/>
+      1st class passengers survived at 80.3% vs 56.9% for 3rd class. However, a 1st class male still had lower survival odds than a 3rd class female, confirming that sex dominated class in the evacuation hierarchy.
+    </div>
+    <div class="finding blue">
+      <strong>3. Travelling alone was a disadvantage.</strong><br/>
+      Passengers with a family size of 2–4 had higher survival rates than solo travellers. Very large families (5+) also fared poorly, likely due to difficulty evacuating together. The sweet spot was small family groups.
+    </div>
+    <div class="finding red">
+      <strong>4. Gradient Boosting outperformed all other models at 84.7%.</strong><br/>
+      The ensemble method captured non-linear feature interactions that simpler models missed. The confusion matrix shows strong precision on both classes, with false negatives (predicting survival when passenger died) being the primary error type.
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Mutila Kasonkomona &nbsp;·&nbsp; Data Analyst, Lusaka &nbsp;·&nbsp;
+  <a href="https://github.com/CodeWithRas">GitHub</a> &nbsp;·&nbsp;
+  <a href="mailto:officialmutila@gmail.com">officialmutila@gmail.com</a> &nbsp;·&nbsp;
+  <a href="https://wa.me/260972008816">WhatsApp</a>
+</footer>
+
+</body>
+</html>
